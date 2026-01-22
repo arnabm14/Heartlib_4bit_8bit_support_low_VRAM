@@ -3,6 +3,8 @@ import argparse
 import torch
 
 
+from transformers import BitsAndBytesConfig
+
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model_path", type=str, required=True)
@@ -15,16 +17,32 @@ def parse_args():
     parser.add_argument("--topk", type=int, default=50)
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--cfg_scale", type=float, default=1.5)
+    
+    parser.add_argument("--load_in_8bit", action="store_true", help="Load model in 8-bit quantization")
+    parser.add_argument("--load_in_4bit", action="store_true", help="Load model in 4-bit quantization")
     return parser.parse_args()
 
 
 if __name__ == "__main__":
     args = parse_args()
+    
+    bnb_config = None
+    if args.load_in_8bit:
+        bnb_config = BitsAndBytesConfig(load_in_8bit=True)
+    elif args.load_in_4bit:
+        bnb_config = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_compute_dtype=torch.bfloat16,
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_quant_type="nf4",
+        )
+
     pipe = HeartMuLaGenPipeline.from_pretrained(
         args.model_path,
         device=torch.device("cuda"),
         dtype=torch.bfloat16,
         version=args.version,
+        bnb_config=bnb_config,
     )
     with torch.no_grad():
         pipe(

@@ -125,6 +125,8 @@ All parameters:
 - `--temperature`: Sampling temperature for generation (default: 1.0)
 - `--cfg_scale`: Classifier-free guidance scale (default: 1.5)
 - `--version`: The version of HeartMuLa, choose between [`3B`, `7B`]. (default: `3B`) # `7B` version not released yet.
+- `--load_in_8bit`: Load model in 8-bit quantization (optional)
+- `--load_in_4bit`: Load model in 4-bit quantization (optional)
 
 Recommended format of lyrics and tags:
 ```txt
