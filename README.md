@@ -114,6 +114,20 @@ python ./examples/run_music_generation.py --model_path=./ckpt --version="3B"
 
 By default this command will generate a piece of music conditioned on lyrics and tags provided in `./assets` folder. The output music will be saved at `./assets/output.mp3`.
 
+#### FAQs
+
+1. How to specify lyrics and tags?
+
+    The model will load lyrics from the txt file `--lyrics` link to (by default `./assets/lyrics.txt`). If you would like to use your own lyrics, just modify the content in `./assets/lyrics.txt`. If you would like to save your lyrics to another path, e.g. `my_awesome_lyrics.txt`, remember to input arguments `--lyrics my_awesome_lyrics.txt`.
+
+    For tags it's basically the same.
+
+2. CUDA out of memory?
+
+    If you have multi-GPUs (e.g. 2 4090s), we recommend placing the params of HeartMuLa and HeartCodec separately on different devices. You can do it by typing `--mula_device cuda:0 --codec_device cuda:1`
+
+    If you are running on a single GPU, use `--lazy_load true` so that modules will be loaded on demand and deleted once inference completed to save GPU memory.
+
 All parameters:
 
 - `--model_path` (required): Path to the pretrained model checkpoint
@@ -127,7 +141,9 @@ All parameters:
 - `--version`: The version of HeartMuLa, choose between [`3B`, `7B`]. (default: `3B`) # `7B` version not released yet.
 - `--load_in_8bit`: Load model in 8-bit quantization (optional)
 - `--load_in_4bit`: Load model in 4-bit quantization (optional)
-
+- `--mula_device/--codec_device`: The device where params will be placed. Both are set to `cuda` by default. You can use `--mula_device cuda:0 --codec_device cuda:1` to explicitly place different modules to different devices.
+- `--mula_dtype/--codec_dtype`: Inference dtype. By default is `bf16` for HeartMuLa and `fp32` for HeartCodec. Setting `bf16` for HeartCodec may result in the degradation of audio quality.
+- `--lazy_load`: Whether or not to use lazy loading (default: false). If turned on, modules will be loaded on demand to save GPU usage.
 Recommended format of lyrics and tags:
 ```txt
 [Intro]
@@ -179,11 +195,8 @@ piano,happy,wedding,synthesizer,romantic
 
 ---
 
-## 🙏 Acknowledgements
 
-This repository is developed on the basis of [ConversationTTS](https://github.com/Audio-Foundation-Models/ConversationTTS). We thank the authors for their open source contributions.
-
-## ⚖️ License & Ethics Statement
+## ⚖️ License
 
 This repository is licensed under the Apache 2.0 License.
 
